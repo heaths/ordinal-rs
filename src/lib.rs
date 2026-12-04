@@ -198,7 +198,7 @@ macro_rules! impl_abs {
     (signed $($t:ty)*) => { $(
         impl $crate::Abs<$t> for $t {
             fn abs(self) -> $t {
-                self.abs()
+                self.unsigned_abs() as $t
             }
         }
     )* };
@@ -329,6 +329,24 @@ fn test_suffix() {
     assert_eq!(10001111u128.suffix(), "th");
     assert_eq!(10001111u128.suffix(), "th");
     assert_eq!(10001111u128.suffix(), "th");
+}
+
+#[cfg(feature = "alloc")]
+#[test]
+fn test_min() {
+    // https://github.com/heaths/ordinal-rs/issues/25
+    assert_eq!(i8::MIN.to_ordinal_string(), "-128th");
+    assert_eq!(i16::MIN.to_ordinal_string(), "-32768th");
+    assert_eq!(i32::MIN.to_ordinal_string(), "-2147483648th");
+    assert_eq!(i64::MIN.to_ordinal_string(), "-9223372036854775808th");
+    assert_eq!(
+        i128::MIN.to_ordinal_string(),
+        "-170141183460469231731687303715884105728th"
+    );
+    #[cfg(target_pointer_width = "64")]
+    assert_eq!(isize::MIN.to_ordinal_string(), "-9223372036854775808th");
+    #[cfg(target_pointer_width = "32")]
+    assert_eq!(isize::MIN.to_ordinal_string(), "-2147483648th");
 }
 
 #[cfg(all(doctest, feature = "std"))]
