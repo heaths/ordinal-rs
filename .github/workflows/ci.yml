@@ -75,7 +75,7 @@ jobs:
     - *checkout
     - *cache
     - name: Set up toolchain
-      run: rustup install
+      run: rustup install --override stable
     - name: Check formatting
       run: cargo fmt --all -- --check
     - name: Lint
@@ -86,6 +86,10 @@ jobs:
       uses: streetsidesoftware/cspell-action@ce1816e4ce36532956ac6e983737392774b6e169 # v9.2.0
       with:
         config: .cspell.json
+    - name: Check semver
+      uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2.10
+      with:
+        rust-toolchain: manual
     - name: Build documentation
       run: cargo doc --all-features --no-deps --workspace
 
